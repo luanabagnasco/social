@@ -1,0 +1,13 @@
+{
+  "name": "luanabagnasco-social",
+  "private": true,
+  "type": "module",
+  "description": "Post Instagram automatici dalle serie pubblicate su luanabagnasco.ch",
+  "scripts": {
+    "prepara": "node automazione/prepara.mjs",
+    "programma": "node automazione/programma.mjs"
+  },
+  "dependencies": {
+    "sharp": "0.35.5"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "organizationId": "683beee6999ed770f2adebad",
+  "channelId": "683befcbd6d25b49a12dddb4",
+  "timezone": "Europe/Zurich",
+  "slots": [
+    { "weekday": 1, "time": "19:00", "kind": "carousel" },
+    { "weekday": 3, "time": "19:00", "kind": "single" },
+    { "weekday": 5, "time": "19:00", "kind": "single" }
+  ],
+  "start_date": "2027-01-04",
+  "horizon_days": 14,
+  "max_scheduled": 10,
+  "single_after_carousel_days": 7,
+  "canvas": { "width": 1080, "height": 1350, "margin": 0.10, "background": "#eceae6", "quality": 92 },
+  "raw_base": "https://raw.githubusercontent.com/luanabagnasco/social/main"
+}
