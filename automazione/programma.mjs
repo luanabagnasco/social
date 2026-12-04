@@ -186,7 +186,7 @@ for (const slot of slots) {
     if (!existsSync(join(ROOT, rel))) throw new Error(`Manca la tela ${rel}: eseguire prima prepara.mjs.`);
     return { url: `${config.raw_base}/${rel}`, alt: w.alt };
   });
-  const text = caption(s, pick.works);
+  const text = caption(s);
   const label = pick.type === 'carousel' ? `carosello ${s.title} (${images.length} immagini)` : `${s.title} — ${pick.works[0].title}`;
   console.log(`${slot.day} 19:00: ${label}`);
   if (dryRun) {

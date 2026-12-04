@@ -54,13 +54,12 @@ export async function loadSite(siteDir) {
   return series.filter((s) => s.social.enabled !== false && s.social.text && s.works.length > 0);
 }
 
-/** Didascalia: riga «Serie · Ciclo · Anno», poi il testo social della serie, invariato (senza i segni del corsivo). */
-export function caption(s, works) {
+/** Didascalia: riga «Serie · Ciclo · Anno», poi il testo social della serie, invariato (senza i segni del corsivo).
+ *  I crediti delle immagini di origine restano sul sito, non nelle didascalie (scelta di Luana). */
+export function caption(s) {
   const head = [s.title, s.cycleTitle, s.years].filter(Boolean).join(' · ');
   const text = s.social.text.replace(/\*([^*]+)\*/g, '$1').trim();
-  const credits = [...new Set(works.map((w) => w.credit).filter(Boolean))];
   const parts = [head, text];
-  if (credits.length) parts.push(`${credits.length > 1 ? 'Source images' : 'Source image'}: ${credits.join('; ')}.`);
   if (s.social.hashtags) parts.push(s.social.hashtags.trim());
   return parts.join('\n\n');
 }

@@ -15,7 +15,7 @@ Regole:
 - il lunedì un **carosello** della serie (le opere mostrate sul sito), gli altri giorni un'**opera singola**;
 - i caroselli seguono l'ordine della pagina Work; una serie nuova sul sito passa in cima alla coda;
 - le opere singole di una serie escono almeno una settimana dopo il suo carosello, a rotazione fra le serie, mai la stessa serie due volte di fila;
-- didascalia: «Serie · Ciclo · Anno», poi il testo social della serie; i crediti delle immagini di origine, se ci sono;
+- didascalia: «Serie · Ciclo · Anno», poi il testo social della serie (i crediti delle immagini di origine restano sul sito);
 - uno slot con un post già programmato (anche messo a mano in Buffer) viene lasciato com'è;
 - al massimo 10 post programmati alla volta (limite del piano gratuito di Buffer);
 - finito il giro di tutte le serie e opere, si ricomincia.
@@ -25,7 +25,7 @@ Le serie con i social spenti nel compilatore (oggi Seeds) non escono.
 ## File
 
 ```
-automazione/config.json   canale, slot, data d'inizio, formato della tela
+automazione/config.json   canale, slot, data d'inizio (4 gennaio 2027), formato della tela
 automazione/prepara.mjs   genera le tele
 automazione/programma.mjs programma i post su Buffer
 automazione/stato.json    calendario: cosa è già stato programmato (scritto dall'Action)
