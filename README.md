@@ -7,7 +7,7 @@ Post Instagram automatici dalle serie pubblicate su [luanabagnasco.ch](https://l
 Ogni domenica la GitHub Action **Post Instagram**:
 
 1. legge le serie pubblicate dalla repo `luanabagnasco/site` (testo social, opere con social sì);
-2. prepara per ogni opera una **tela 4:5** (1080 × 1350): opera intera, centrata, margine del 10% nel colore di fondo del sito (`tele/<serie>/<opera>.jpg`);
+2. prepara per ogni opera l'immagine del post, **senza bordo**: l'opera intera, larga 1080 px, nella sua proporzione (`tele/<serie>/<opera>.jpg`). Instagram accetta solo proporzioni fra 4:5 e 1.91:1: il fondo del sito compare solo dove l'opera esce da questi limiti (per esempio due strisce sottili ai lati delle opere in 3:4). Nei caroselli tutte le slide hanno la stessa forma: quella comune della serie, oppure 4:5 se le opere differiscono (`tele/<serie>/carosello/`);
 3. programma su Buffer i post delle **due settimane successive** negli slot liberi: lunedì, mercoledì, venerdì alle 19:00 (ora di Zurigo).
 
 Regole:

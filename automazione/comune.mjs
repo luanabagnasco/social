@@ -64,4 +64,7 @@ export function caption(s) {
   return parts.join('\n\n');
 }
 
+/** Tela del post singolo (proporzione dell'opera) e tela per il carosello (proporzione comune della serie).
+ *  La tela del carosello esiste solo quando è diversa da quella singola. */
 export const canvasPath = (seriesId, key) => join('tele', seriesId, `${key}.jpg`);
+export const carouselPath = (seriesId, key) => join('tele', seriesId, 'carosello', `${key}.jpg`);
