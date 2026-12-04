@@ -1,0 +1,66 @@
+name: Post Instagram
+
+# Ogni domenica programma su Buffer i post delle due settimane successive (slot liberi lunedì, mercoledì, venerdì alle 19:00).
+# Si può lanciare anche a mano da Actions → Post Instagram → Run workflow; a mano parte in modalità prova (nessun post creato).
+on:
+  schedule:
+    - cron: '17 16 * * 0'
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: 'Prova: mostra cosa verrebbe programmato, senza creare post'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: post-instagram
+  cancel-in-progress: false
+
+jobs:
+  programma:
+    runs-on: ubuntu-latest
+    env:
+      SITE_DIR: sito
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.prova && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Contenuti del sito pubblicato
+        uses: actions/checkout@v4
+        with:
+          repository: luanabagnasco/site
+          ref: main
+          path: sito
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Tele 4:5
+        run: node automazione/prepara.mjs
+
+      - name: Pubblica le tele (servono a Buffer come indirizzi pubblici)
+        if: env.DRY_RUN != '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tele automazione/tele.json
+          git diff --cached --quiet || { git commit -m "Tele 4:5 aggiornate" && git push; }
+
+      - name: Programma i post su Buffer
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: node automazione/programma.mjs
+
+      - name: Salva il calendario
+        if: env.DRY_RUN != '1'
+        run: |
+          git add automazione/stato.json
+          git diff --cached --quiet || { git commit -m "Calendario dei post aggiornato" && git push; }
