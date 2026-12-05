@@ -43,9 +43,20 @@ export async function loadSite(siteDir) {
       years: s.year_end && s.year_end !== s.year_start ? `${s.year_start}–${s.year_end}` : `${s.year_start}`,
       social: s.social ?? { enabled: true, text: '', hashtags: '' },
       creditNote: s.credit_note ?? '',
+      medium: s.medium ?? '',
+      formats: s.formats ?? [],
+      edition: s.edition ?? '',
       works: (s.works ?? [])
         .filter((w) => w.social !== false)
-        .map((w) => ({ key: w.key, title: w.title, alt: w.alt ?? '', image: join(content, 'series', id, w.image.replace(/^\.\//, '')), credit: w.credit ?? '' })),
+        .map((w) => ({
+          key: w.key,
+          title: w.title,
+          alt: w.alt ?? '',
+          image: join(content, 'series', id, w.image.replace(/^\.\//, '')),
+          credit: w.credit ?? '',
+          medium: w.medium ?? '',
+          formats: w.formats ?? [],
+        })),
     });
   }
   series.sort(
@@ -54,12 +65,24 @@ export async function loadSite(siteDir) {
   return series.filter((s) => s.social.enabled !== false && s.social.text && s.works.length > 0);
 }
 
-/** Didascalia: riga «Serie · Ciclo · Anno», poi il testo social della serie, invariato (senza i segni del corsivo).
+const num = (x) => String(Number(Number(x).toFixed(2)));
+/** Misure come sul sito: convenzione delle gallerie, altezza × larghezza. */
+export const formats = (f) => f.map((x) => `${num(x.height)} × ${num(x.width)} ${x.unit}`).join(', ');
+/** Edizione come sul sito: «Edition of 5 + 1 AP»; una dicitura libera resta com'è. */
+export const edition = (e) => (/^\d+(\s*\+\s*\d+\s*AP)?$/i.test(e.trim()) ? `Edition of ${e.trim()}` : e.trim());
+
+/** Didascalia: riga del titolo, testo social della serie (senza i segni del corsivo), riga dei dati.
+ *  - carosello: «Serie · Ciclo · Anno» e i dati della serie;
+ *  - opera singola (`work`): «Opera · Serie · Ciclo · Anno» e i dati dell'opera.
  *  I crediti delle immagini di origine restano sul sito, non nelle didascalie (scelta di Luana). */
-export function caption(s) {
-  const head = [s.title, s.cycleTitle, s.years].filter(Boolean).join(' · ');
+export function caption(s, work) {
+  const head = [work?.title, s.title, s.cycleTitle, s.years].filter(Boolean).join(' · ');
   const text = s.social.text.replace(/\*([^*]+)\*/g, '$1').trim();
+  const medium = work?.medium || s.medium;
+  const fmts = work?.formats?.length ? work.formats : s.formats;
+  const data = [medium, fmts.length ? formats(fmts) : '', s.edition ? edition(s.edition) : ''].filter(Boolean).join(' · ');
   const parts = [head, text];
+  if (data) parts.push(data);
   if (s.social.hashtags) parts.push(s.social.hashtags.trim());
   return parts.join('\n\n');
 }
