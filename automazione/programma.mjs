@@ -13,7 +13,7 @@
 import { writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, config, loadSite, readJson, caption, canvasPath, carouselPath } from './comune.mjs';
+import { ROOT, config, loadSite, readJson, caption, canvasPath } from './comune.mjs';
 
 const siteDir = process.env.SITE_DIR;
 const apiKey = process.env.BUFFER_API_KEY;
@@ -182,8 +182,7 @@ for (const slot of slots) {
   }
   const s = byId[pick.id];
   const images = pick.works.map((w) => {
-    const c = carouselPath(s.id, w.key);
-    const rel = pick.type === 'carousel' && existsSync(join(ROOT, c)) ? c : canvasPath(s.id, w.key);
+    const rel = canvasPath(s.id, w.key);
     if (!existsSync(join(ROOT, rel))) throw new Error(`Manca l'immagine ${rel}: eseguire prima prepara.mjs.`);
     return { url: `${config.raw_base}/${rel}`, alt: w.alt };
   });
