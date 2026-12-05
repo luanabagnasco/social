@@ -25,9 +25,19 @@
   "single_after_carousel_days": 7,
   "canvas": {
     "width": 1080,
-    "min_ratio": 0.8,
-    "max_ratio": 1.91,
-    "background": "#eceae6",
+    "height": 1350,
+    "fill_portrait": 0.8,
+    "fill_landscape": 0.92,
+    "wall_top": "#f4f2ee",
+    "wall_bottom": "#e6e4e0",
+    "wall_edge": "#d6d2cb",
+    "shadow": {
+      "color": "#5a5650",
+      "opacity": 0.82,
+      "blur": 26,
+      "dx": 10,
+      "dy": 24
+    },
     "quality": 92
   },
   "raw_base": "https://raw.githubusercontent.com/luanabagnasco/social/main"
