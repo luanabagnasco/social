@@ -22,7 +22,6 @@
   "start_date": "2027-01-04",
   "horizon_days": 14,
   "max_scheduled": 10,
-  "single_after_carousel_days": 7,
   "canvas": {
     "width": 1080,
     "height": 1350,

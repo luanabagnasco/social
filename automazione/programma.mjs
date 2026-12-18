@@ -1,12 +1,13 @@
 // Programma su Buffer i post Instagram delle prossime settimane negli slot liberi.
 //
-// Regole (decise da Luana):
-// - slot lunedì, mercoledì, venerdì alle 19:00 (config.json); il lunedì un carosello, gli altri giorni un'opera singola;
-// - i caroselli seguono l'ordine della pagina Work; una serie nuova passa in cima alla coda;
-// - le opere singole di una serie escono solo dopo il suo carosello (almeno `single_after_carousel_days` giorni dopo),
-//   a rotazione fra le serie: prima la serie che da più tempo non esce;
+// Regole (decise da Luana, 18 dicembre 2026): una settimana, una serie.
+// - slot lunedì, mercoledì, venerdì alle 19:00 (config.json);
+// - primo giro: ogni settimana una serie nell'ordine della pagina Work; il lunedì il suo carosello,
+//   mercoledì e venerdì le sue prime due opere singole; una serie nuova sul sito prende la settimana successiva;
+// - finiti i caroselli (regola provvisoria, da rivedere con gli insights ad aprile 2027): ogni settimana una serie
+//   con tre opere singole ancora mai uscite, a rotazione (prima la serie che da più tempo non esce);
 // - finito tutto, si ricomincia il giro;
-// - uno slot è occupato se in quel giorno c'è già un post programmato sul canale (anche fatto a mano);
+// - se uno slot è occupato (c'è già un post quel giorno, anche fatto a mano) la serie della settimana usa gli slot liberi;
 // - mai più di `max_scheduled` post programmati sul canale (limite del piano gratuito di Buffer).
 //
 // Uso: SITE_DIR=<repo del sito> BUFFER_API_KEY=... [DRY_RUN=1] node automazione/programma.mjs
@@ -22,7 +23,8 @@ if (!siteDir) throw new Error('Manca SITE_DIR (cartella della repo del sito).');
 if (!apiKey) throw new Error('Manca BUFFER_API_KEY.');
 
 const statePath = join(ROOT, 'automazione', 'stato.json');
-const state = await readJson(statePath, { round: 1, known: null, priority: [], carousels: {}, singles: {}, history: [] });
+const state = await readJson(statePath, { round: 1, known: null, priority: [], carousels: {}, singles: {}, weeks: {}, history: [] });
+state.weeks ??= {};
 const DAY = 86400000;
 
 // ---------- Buffer ----------
@@ -117,23 +119,15 @@ const pendingCarousels = () => [...state.priority, ...order.filter((id) => !stat
 const pendingWorks = (id) => byId[id].works.filter((w) => !state.singles[id]?.[w.key]);
 const lastSingle = (id) => Math.max(0, ...Object.values(state.singles[id] ?? {}).map((x) => Date.parse(x.due)));
 
-function nextCarousel() {
-  const id = pendingCarousels()[0];
-  return id ? { type: 'carousel', id, works: byId[id].works } : null;
+/** Lunedì (AAAA-MM-GG) della settimana di `day`. */
+function mondayOf(day) {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
 }
 
-function nextSingle(due, previousId, strict = true) {
-  const minGap = (strict ? config.single_after_carousel_days : 0) * DAY;
-  const eligible = order.filter((id) => state.carousels[id] && due - Date.parse(state.carousels[id].due) >= Math.max(minGap, 1) && pendingWorks(id).length);
-  // In modo normale la stessa serie non esce due volte di fila; se resta solo quella, meglio il prossimo carosello.
-  const pool = strict ? eligible.filter((id) => id !== previousId) : eligible;
-  if (!pool.length) return null;
-  pool.sort((a, b) => lastSingle(a) - lastSingle(b) || order.indexOf(a) - order.indexOf(b));
-  const id = pool[0];
-  return { type: 'single', id, works: [pendingWorks(id)[0]] };
-}
-
-function choose(kind, due, previousId) {
+/** Serie della prossima settimana libera: prima i caroselli mancanti, poi le opere singole rimaste a rotazione. */
+function seriesForNewWeek() {
   const all = () => !pendingCarousels().length && order.every((id) => !pendingWorks(id).length);
   if (series.length && all()) {
     // Giro completo: si ricomincia.
@@ -143,8 +137,24 @@ function choose(kind, due, previousId) {
     state.priority = [];
     console.log(`Giro completato: comincia il giro ${state.round}.`);
   }
-  if (kind === 'carousel') return nextCarousel() ?? nextSingle(due, previousId) ?? nextSingle(due, previousId, false);
-  return nextSingle(due, previousId) ?? nextCarousel() ?? nextSingle(due, previousId, false);
+  const c = pendingCarousels()[0];
+  if (c) return c;
+  const pool = order.filter((id) => pendingWorks(id).length);
+  pool.sort((a, b) => lastSingle(a) - lastSingle(b) || order.indexOf(a) - order.indexOf(b));
+  return pool[0] ?? null;
+}
+
+function choose(day) {
+  const week = mondayOf(day);
+  if (!state.weeks[week] || !byId[state.weeks[week]]) {
+    const id = seriesForNewWeek();
+    if (!id) return null;
+    state.weeks[week] = id;
+  }
+  const id = state.weeks[week];
+  if (!state.carousels[id]) return { type: 'carousel', id, works: byId[id].works };
+  const w = pendingWorks(id)[0];
+  return w ? { type: 'single', id, works: [w] } : null;
 }
 
 // ---------- slot liberi ----------
@@ -164,7 +174,6 @@ for (let t = first; t <= now + config.horizon_days * DAY; t += DAY) {
   }
 }
 
-let previousId = state.history.at(-1)?.series ?? null;
 let created = 0;
 for (const slot of slots) {
   if (busyDays.has(slot.day)) {
@@ -175,7 +184,7 @@ for (const slot of slots) {
     console.log(`${slot.day}: limite di post programmati raggiunto, si riprende la prossima settimana.`);
     break;
   }
-  const pick = choose(slot.kind, slot.due.getTime(), previousId);
+  const pick = choose(slot.day);
   if (!pick) {
     console.log(`${slot.day}: niente da pubblicare.`);
     continue;
@@ -205,10 +214,12 @@ for (const slot of slots) {
     if (pick.type === 'carousel') state.carousels[s.id] = { due };
     else (state.singles[s.id] ??= {})[pick.works[0].key] = { due };
   }
-  previousId = s.id;
   busyDays.add(slot.day);
   budget--;
 }
+
+// Si tengono solo le settimane recenti.
+for (const w of Object.keys(state.weeks)) if (Date.parse(w) < now - 28 * DAY) delete state.weeks[w];
 
 if (dryRun) {
   console.log('Prova: nessun post creato, stato non salvato.');
