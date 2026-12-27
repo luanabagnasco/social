@@ -19,8 +19,62 @@
     "820"
   ],
   "priority": [],
-  "carousels": {},
-  "singles": {},
-  "history": [],
-  "weeks": {}
+  "carousels": {
+    "ordinary-stars": {
+      "due": "2027-01-04T18:00:00.000Z",
+      "post": "6b3177eacd21efd262bae3f4"
+    }
+  },
+  "singles": {
+    "ordinary-stars": {
+      "cd-259286-a8iy": {
+        "due": "2027-01-06T18:00:00.000Z",
+        "post": "6b3177ea4276e63d63b1b7f0"
+      },
+      "g115-58-r3qb": {
+        "due": "2027-01-08T18:00:00.000Z",
+        "post": "6b3177ebbecfa982019fa679"
+      }
+    }
+  },
+  "history": [
+    {
+      "due": "2027-01-04T18:00:00.000Z",
+      "type": "carousel",
+      "series": "ordinary-stars",
+      "works": [
+        "cd-259286-a8iy",
+        "g115-58-r3qb",
+        "hd031219-im87",
+        "hd147550-znyu",
+        "hd185351-32bj",
+        "hd212516-o18m"
+      ],
+      "post": "6b3177eacd21efd262bae3f4",
+      "round": 1
+    },
+    {
+      "due": "2027-01-06T18:00:00.000Z",
+      "type": "single",
+      "series": "ordinary-stars",
+      "works": [
+        "cd-259286-a8iy"
+      ],
+      "post": "6b3177ea4276e63d63b1b7f0",
+      "round": 1
+    },
+    {
+      "due": "2027-01-08T18:00:00.000Z",
+      "type": "single",
+      "series": "ordinary-stars",
+      "works": [
+        "g115-58-r3qb"
+      ],
+      "post": "6b3177ebbecfa982019fa679",
+      "round": 1
+    }
+  ],
+  "weeks": {
+    "2027-01-04": "ordinary-stars"
+  }
 }
