@@ -71,9 +71,9 @@ export const formats = (f) => f.map((x) => `${num(x.height)} × ${num(x.width)} 
 /** Edizione come sul sito: «Edition of 5 + 1 AP»; una dicitura libera resta com'è. */
 export const edition = (e) => (/^\d+(\s*\+\s*\d+\s*AP)?$/i.test(e.trim()) ? `Edition of ${e.trim()}` : e.trim());
 
-/** Didascalia: riga del titolo, testo social della serie (senza i segni del corsivo), riga dei dati.
- *  - carosello: «Serie · Ciclo · Anno» e i dati della serie;
- *  - opera singola (`work`): «Opera · Serie · Ciclo · Anno» e i dati dell'opera.
+/** Didascalia (il testo della serie esce solo nel carosello: scelta di Luana, 28 dicembre 2026).
+ *  - carosello: «Serie · Ciclo · Anno», testo social della serie (senza i segni del corsivo), dati della serie, hashtag;
+ *  - opera singola (`work`): solo «Opera · Serie · Ciclo · Anno» e i dati dell'opera.
  *  I crediti delle immagini di origine restano sul sito, non nelle didascalie (scelta di Luana). */
 export function caption(s, work) {
   const head = [work?.title, s.title, s.cycleTitle, s.years].filter(Boolean).join(' · ');
@@ -81,9 +81,9 @@ export function caption(s, work) {
   const medium = work?.medium || s.medium;
   const fmts = work?.formats?.length ? work.formats : s.formats;
   const data = [medium, fmts.length ? formats(fmts) : '', s.edition ? edition(s.edition) : ''].filter(Boolean).join(' · ');
-  const parts = [head, text];
+  const parts = work ? [head] : [head, text];
   if (data) parts.push(data);
-  if (s.social.hashtags) parts.push(s.social.hashtags.trim());
+  if (!work && s.social.hashtags) parts.push(s.social.hashtags.trim());
   return parts.join('\n\n');
 }
 

@@ -15,7 +15,8 @@ Regole:
 - **una settimana, una serie** (deciso il 18 dicembre 2026). Primo giro: le serie nell'ordine della pagina Work; il lunedì il **carosello** della serie, mercoledì e venerdì le sue prime due **opere singole**. Con le 16 serie di oggi il giro va dal 4 gennaio al 23 aprile 2027;
 - una serie nuova sul sito prende la settimana successiva (carosello e due opere); le altre slittano di una settimana;
 - finiti i caroselli (regola provvisoria, da rivedere ad aprile con gli insights): ogni settimana una serie con tre opere singole non ancora uscite, a rotazione;
-- didascalia: riga del titolo («Serie · Ciclo · Anno»; nei post singoli prima il titolo dell'opera), il testo social della serie, poi tecnica · misure (altezza × larghezza) · edizione, come sul sito. I crediti delle immagini di origine restano sul sito;
+- didascalia del carosello: riga del titolo («Serie · Ciclo · Anno»), il testo social della serie, poi tecnica · misure (altezza × larghezza) · edizione, come sul sito;
+- didascalia dei post singoli: solo «Opera · Serie · Ciclo · Anno» e tecnica · misure · edizione, senza il testo della serie (deciso il 28 dicembre 2026). I crediti delle immagini di origine restano sul sito;
 - uno slot con un post già programmato (anche messo a mano in Buffer) viene lasciato com'è: la serie della settimana usa gli slot liberi;
 - al massimo 10 post programmati alla volta (limite del piano gratuito di Buffer);
 - finito il giro di tutte le serie e opere, si ricomincia.
